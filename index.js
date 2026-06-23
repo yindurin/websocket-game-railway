@@ -17,6 +17,11 @@ wsServer.on("connection", connection => {
     connection.on("message", message => {
         const result = JSON.parse(message.toString())
 
+        if (result.method === "ping") {
+            connection.send(JSON.stringify({ method: "pong" }));
+            return;
+        }
+
         if (result.method === "create") {
             const clientId = result.clientId;
             const gameId = guid();

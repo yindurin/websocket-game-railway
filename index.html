@@ -10,6 +10,8 @@
     <button id='btnCreate'>New Game</button>
     <button id='btnJoin'>Join Game</button>
     <input type='text' id='txtGameId'>
+    <button id='btnPing'>Ping</button>
+    <span id='pingResult'></span>
     <div id='divPlayers'></div>
     <div id='divBoard'></div>
 
@@ -26,6 +28,14 @@
         const divPlayers = document.getElementById("divPlayers");
         const divBoard = document.getElementById("divBoard");
 
+        const btnPing = document.getElementById("btnPing");
+        const pingResult = document.getElementById("pingResult");
+        let pingTime = null;
+        btnPing.addEventListener("click", () => {
+            pingTime = Date.now();
+            ws.send(JSON.stringify({ method: "ping" }));
+        });
+
         btnJoin.addEventListener("click", e => {
             if (gameId === null) gameId = txtGameId.value;
             ws.send(JSON.stringify({ method: "join", clientId, gameId }));
@@ -37,6 +47,10 @@
 
         ws.onmessage = message => {
             const response = JSON.parse(message.data);
+
+            if (response.method === "pong") {
+                pingResult.textContent = "RTT: " + (Date.now() - pingTime) + "ms";
+            }
 
             if (response.method === "connect") {
                 clientId = response.clientId;
